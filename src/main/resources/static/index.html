@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A2UI over MCP — Spring Boot Demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --blue: #1a73e8; --blue-light: #4a9eed; --bg: #f8f9fa; --card: #fff; --border: #e0e0e0; --text: #1a1a1a; --text-sub: #666; --text-muted: #999; --radius: 10px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+
+    .header { padding: 24px 32px 8px; }
+    .header h1 { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; }
+    .chip { padding: 3px 8px; border-radius: 4px; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+    .chip-mcp { background: #e8f5e9; color: #2e7d32; }
+    .chip-a2ui { background: #e3f2fd; color: #1565c0; }
+    .subtitle { padding: 4px 32px 16px; color: var(--text-sub); font-size: 0.85rem; }
+
+    .tools { padding: 0 32px 20px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .tools button { padding: 8px 16px; border: 2px solid var(--blue); background: var(--card); color: var(--blue); border-radius: 8px; font-family: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+    .tools button:hover { background: var(--blue); color: #fff; }
+    .tools .clear { border-color: var(--border); color: var(--text-muted); }
+    .tools .clear:hover { border-color: var(--text-sub); color: var(--text); background: var(--card); }
+
+    .panels { padding: 0 32px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 900px) { .panels { grid-template-columns: 1fr; } }
+    .panel { background: var(--card); border-radius: var(--radius); border: 1px solid var(--border); overflow: hidden; }
+    .panel-header { padding: 10px 16px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 6px; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; }
+    .dot-blue { background: var(--blue); }
+    .dot-green { background: #2e7d32; }
+    .panel-body { padding: 16px; max-height: 600px; overflow-y: auto; }
+    .panel-empty { color: var(--text-muted); font-size: 0.85rem; font-style: italic; padding: 24px; text-align: center; }
+
+    /* JSON syntax highlighting */
+    #tool-call-panel pre { font-family: 'SF Mono', 'Fira Code', Consolas, monospace; font-size: 0.72rem; line-height: 1.7; color: var(--text-sub); white-space: pre-wrap; word-break: break-word; background: #fafafa; padding: 12px; border-radius: 6px; }
+    .json-key { color: #0550ae; }
+    .json-string { color: #0a3069; }
+    .json-mime { color: #cf222e; font-weight: 700; }
+    .section-label { color: #6f42c1; font-weight: 700; }
+
+    /* A2UI rendered components */
+    .surface { padding: 0; }
+    .a2ui-Column { display: flex; flex-direction: column; gap: 0.75rem; }
+    .a2ui-Row { display: flex; align-items: center; gap: 0.75rem; }
+    .a2ui-Card { border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem; background: #fafafa; }
+    .a2ui-Text { line-height: 1.5; font-size: 0.9rem; }
+    .a2ui-Text[data-hint="title"] { font-size: 1.15rem; font-weight: 700; color: var(--blue); }
+    .a2ui-Image { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+    .a2ui-TextField { display: flex; flex-direction: column; gap: 0.25rem; }
+    .a2ui-TextField label { font-size: 0.75rem; font-weight: 600; color: var(--text-sub); text-transform: uppercase; letter-spacing: 0.03em; }
+    .a2ui-TextField input { padding: 8px 10px; border: 1.5px solid #ccc; border-radius: 6px; font-size: 0.9rem; font-family: inherit; transition: border-color 0.15s; }
+    .a2ui-TextField input:focus { border-color: var(--blue); outline: none; }
+    .a2ui-ChoicePicker { display: flex; flex-direction: column; gap: 0.25rem; }
+    .a2ui-ChoicePicker label { font-size: 0.75rem; font-weight: 600; color: var(--text-sub); text-transform: uppercase; letter-spacing: 0.03em; }
+    .a2ui-ChoicePicker select { padding: 8px 10px; border: 1.5px solid #ccc; border-radius: 6px; font-size: 0.9rem; font-family: inherit; background: #fff; }
+    .a2ui-Button button { padding: 8px 20px; background: var(--blue); color: #fff; border: none; border-radius: 8px; font-size: 0.85rem; font-weight: 600; font-family: inherit; cursor: pointer; transition: background 0.15s; width: 100%; }
+    .a2ui-Button button:hover { background: #1557b0; }
+    .a2ui-Divider { border: none; border-top: 1px solid var(--border); margin: 0.4rem 0; }
+
+    #log { margin: 20px 32px 32px; background: #1a1a2e; color: #4a9eed; border-radius: var(--radius); padding: 12px 16px; font-family: 'SF Mono', 'Fira Code', Consolas, monospace; font-size: 0.72rem; max-height: 160px; overflow-y: auto; white-space: pre-wrap; }
+    #log:empty { display: none; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>A2UI over MCP <span class="chip chip-mcp">MCP</span><span class="chip chip-a2ui">A2UI v1.0</span></h1>
+  </div>
+  <p class="subtitle">Spring Boot MCP server returning declarative A2UI payloads</p>
+
+  <div class="tools">
+    <button onclick="callTool('feedback_form', {})">feedback_form</button>
+    <button onclick="callTool('talk_card', {speaker:'Kebbour', title:'What the CRaC?!', room:'Darija Hall'})">talk_card (Kebbour)</button>
+    <button onclick="callTool('talk_card', {speaker:'Fero Hero', title:'Structured Concurrency!', room:'Chaabia Hall'})">talk_card (Fero Hero)</button>
+    <button class="clear" onclick="clearAll()">Clear</button>
+  </div>
+
+  <div class="panels">
+    <div class="panel" id="tool-call-panel">
+      <div class="panel-header"><span class="dot dot-blue"></span> MCP Tool Call &amp; Resource</div>
+      <div class="panel-body"><div class="panel-empty">Click a tool button to see the MCP request, response, and A2UI payload</div></div>
+    </div>
+    <div class="panel" id="render-panel">
+      <div class="panel-header"><span class="dot dot-green"></span> Rendered A2UI</div>
+      <div class="panel-body"><div id="surfaces"><div class="panel-empty">A2UI components will render here natively</div></div></div>
+    </div>
+  </div>
+  <div id="log"></div>
+
+<script>
+let sessionUrl = null, msgId = 0;
+const pending = {};
+
+function log(msg) {
+  const el = document.getElementById('log');
+  el.textContent += `[${new Date().toLocaleTimeString()}] ${msg}\n`;
+  el.scrollTop = el.scrollHeight;
+}
+
+async function connect() {
+  return new Promise((resolve) => {
+    const sse = new EventSource('/sse');
+    sse.addEventListener('endpoint', (e) => { sessionUrl = e.data; log(`Connected: ${sessionUrl.split('=')[1].slice(0,8)}...`); resolve(); });
+    sse.addEventListener('message', (e) => { const d = JSON.parse(e.data); if (d.id && pending[d.id]) { pending[d.id](d); delete pending[d.id]; } });
+  });
+}
+
+async function send(method, params = {}) {
+  const id = ++msgId;
+  return new Promise((resolve) => {
+    pending[id] = resolve;
+    fetch(sessionUrl, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({jsonrpc:'2.0', id, method, params}) });
+  });
+}
+
+async function init() {
+  await connect();
+  await send('initialize', { protocolVersion:'2025-03-26', capabilities:{}, clientInfo:{name:'a2ui-demo',version:'0.1'} });
+  fetch(sessionUrl, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({jsonrpc:'2.0', method:'notifications/initialized'}) });
+  log('MCP session ready');
+}
+
+async function callTool(name, args) {
+  log(`→ ${name}(${JSON.stringify(args)})`);
+  const toolCallJson = {method:'tools/call', params:{name, arguments:args}};
+  const left = document.querySelector('#tool-call-panel .panel-body');
+  left.innerHTML = '<pre>' + hl(JSON.stringify(toolCallJson, null, 2)) + '</pre>';
+
+  const resp = await send('tools/call', { name, arguments: args });
+  if (resp.result?.isError) { log('Error'); return; }
+
+  for (const c of resp.result?.content || []) {
+    if (c.type === 'resource' && c.resource?.mimeType === 'application/a2ui+json') {
+      log(`← A2UI payload (${c.resource.uri})`);
+      const a2uiMsgs = c.resource.text.split('\n').filter(l=>l.trim()).map(l=>JSON.parse(l));
+      const display = { content: [{ type:'resource', resource:{ uri:c.resource.uri, mimeType:c.resource.mimeType, text:'(JSONL — parsed below)' }}]};
+
+      left.innerHTML =
+        '<pre><span class="section-label">▸ Tool Call</span>\n' + hl(JSON.stringify(toolCallJson, null, 2)) + '</pre>' +
+        '<pre style="margin-top:12px"><span class="section-label">▸ Response (EmbeddedResource)</span>\n' + hl(JSON.stringify(display, null, 2)) + '</pre>' +
+        '<pre style="margin-top:12px"><span class="section-label">▸ A2UI Payload</span>\n' +
+        a2uiMsgs.map(m => hl(JSON.stringify(m, null, 2))).join('\n\n') + '</pre>';
+
+      document.getElementById('surfaces').innerHTML = '';
+      renderA2UI(a2uiMsgs);
+    }
+  }
+}
+
+function hl(json) {
+  return json.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"([^"]+)":/g, '"<span class="json-key">$1</span>":')
+    .replace(/: "([^"]+)"/g, ': "<span class="json-string">$1</span>"')
+    .replace(/application\/a2ui\+json/g, '<span class="json-mime">application/a2ui+json</span>');
+}
+
+function clearAll() {
+  document.getElementById('surfaces').innerHTML = '<div class="panel-empty">A2UI components will render here natively</div>';
+  document.querySelector('#tool-call-panel .panel-body').innerHTML = '<div class="panel-empty">Click a tool button to see the MCP request, response, and A2UI payload</div>';
+  log('Cleared');
+}
+
+// ─── A2UI v1.0 Renderer ───
+
+const dataModel = {};
+
+function renderA2UI(messages) {
+  for (const msg of messages) {
+    if (msg.createSurface) {
+      const sid = msg.createSurface.surfaceId;
+      if (!document.getElementById('s-'+sid)) { const el = document.createElement('div'); el.id = 's-'+sid; el.className = 'surface'; document.getElementById('surfaces').appendChild(el); }
+    }
+    if (msg.updateComponents) {
+      const {surfaceId, components} = msg.updateComponents;
+      const m = {}; for (const c of components) m[c.id] = c;
+      let el = document.getElementById('s-'+surfaceId);
+      if (!el) { el = document.createElement('div'); el.id = 's-'+surfaceId; el.className = 'surface'; document.getElementById('surfaces').appendChild(el); }
+      el.innerHTML = '';
+      if (m['root']) el.appendChild(rc(m['root'], m));
+    }
+  }
+}
+
+function rc(c, m) {
+  switch(c.component) {
+    case 'Column': return box(c, m, 'a2ui-Column');
+    case 'Row': return box(c, m, 'a2ui-Row');
+    case 'List': return box(c, m, 'a2ui-Column');
+    case 'Card': { const el = document.createElement('div'); el.className = 'a2ui-Card'; if (c.child && m[c.child]) el.appendChild(rc(m[c.child], m)); for (const id of c.children||[]) if (m[id]) el.appendChild(rc(m[id], m)); return el; }
+    case 'Text': { const el = document.createElement('div'); el.className = 'a2ui-Text'; el.textContent = rv(c.text); if ((c.id||'').includes('title')) el.setAttribute('data-hint','title'); return el; }
+    case 'Image': { const el = document.createElement('img'); el.className = 'a2ui-Image'; el.src = rv(c.uri||c.url||''); return el; }
+    case 'Button': return btn(c, m);
+    case 'TextField': return tf(c);
+    case 'ChoicePicker': return cp(c);
+    case 'Divider': { const el = document.createElement('hr'); el.className = 'a2ui-Divider'; return el; }
+    default: { const el = document.createElement('div'); el.textContent = `[${c.component}]`; return el; }
+  }
+}
+
+function box(c, m, cls) { const el = document.createElement('div'); el.className = cls; for (const id of c.children||[]) if (m[id]) el.appendChild(rc(m[id], m)); return el; }
+
+function btn(c, m) {
+  const w = document.createElement('div'); w.className = 'a2ui-Button';
+  const b = document.createElement('button');
+  b.textContent = (c.child && m[c.child]) ? rv(m[c.child].text) : 'Action';
+  b.onclick = () => { const ctx = {}; if (c.action?.event?.context) for (const [k,v] of Object.entries(c.action.event.context)) ctx[k] = typeof v==='object'&&v.path ? gv(v.path)||`<${v.path}>` : v; log(`Action: ${c.action?.event?.name||'?'} → ${JSON.stringify(ctx)}`); };
+  w.appendChild(b); return w;
+}
+
+function tf(c) {
+  const w = document.createElement('div'); w.className = 'a2ui-TextField';
+  const l = document.createElement('label'); l.textContent = rv(c.label); w.appendChild(l);
+  const i = document.createElement('input'); i.type = 'text'; i.placeholder = rv(c.label);
+  if (c.value?.path) i.oninput = () => sv(c.value.path, i.value);
+  w.appendChild(i); return w;
+}
+
+function cp(c) {
+  const w = document.createElement('div'); w.className = 'a2ui-ChoicePicker';
+  const l = document.createElement('label'); l.textContent = rv(c.label); w.appendChild(l);
+  const s = document.createElement('select'); s.innerHTML = '<option value="">Select...</option>';
+  for (const o of c.options||[]) { const opt = document.createElement('option'); opt.value = o.value; opt.textContent = rv(o.label); s.appendChild(opt); }
+  if (c.value?.path) s.onchange = () => sv(c.value.path, s.value);
+  w.appendChild(s); return w;
+}
+
+function rv(v) { if (v==null) return ''; if (typeof v==='string') return v; if (v.path) return gv(v.path)||''; if (v.literalString) return v.literalString; return String(v); }
+function gv(p) { const parts = p.replace(/^\//,'').split('/').filter(Boolean); let c = dataModel; for (const k of parts) { if (c==null) return null; c=c[k]; } return c; }
+function sv(p, val) { const parts = p.replace(/^\//,'').split('/').filter(Boolean); let c = dataModel; for (let i=0;i<parts.length-1;i++) { if (!(parts[i] in c)) c[parts[i]]={}; c=c[parts[i]]; } if (parts.length) c[parts[parts.length-1]]=val; }
+
+window.callTool = callTool;
+window.clearAll = clearAll;
+init().catch(e => log('Init error: ' + e.message));
+</script>
+</body>
+</html>
