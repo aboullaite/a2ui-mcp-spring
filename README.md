@@ -1,4 +1,4 @@
-# A2UI over MCP — Spring Boot Demo
+# A2UI over MCP
 
 A Spring Boot MCP server that returns [A2UI](https://a2ui.org/) (Agent-Driven Interfaces) payloads from its tools. Agents describe rich UIs as declarative JSON — the client renders them natively.
 
@@ -6,7 +6,7 @@ A Spring Boot MCP server that returns [A2UI](https://a2ui.org/) (Agent-Driven In
 
 - **Java 27** (EA/RC)
 - **Spring Boot 4.1.1**
-- **Spring AI 2.0.0** (`@McpTool` annotations)
+- **Spring AI 2.0.0**
 - **A2UI v1.0** (basic catalog)
 
 ## Tools
@@ -23,7 +23,7 @@ sdk use java 27.ea.33-open   # or set JAVA_HOME
 ./mvnw spring-boot:run
 ```
 
-Open [http://localhost:8080](http://localhost:8080) — the test page shows a two-panel view:
+Open [http://localhost:8080](http://localhost:8080), then the test page shows a two-panel view:
 - **Left**: MCP tool call JSON, response with `EmbeddedResource`, and parsed A2UI payload
 - **Right**: The A2UI components rendered as native HTML
 
