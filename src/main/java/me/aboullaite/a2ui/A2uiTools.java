@@ -22,7 +22,7 @@ public class A2uiTools {
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
     private static final Map<String, String> SPEAKER_IMAGES = Map.of(
-        "Kebbour", "https://scontent-arn2-1.xx.fbcdn.net/v/t39.30808-6/295496189_351886903811767_8267521538592500253_n.jpg?stp=dst-jpg_tt6&_nc_cat=104&ccb=1-7&_nc_sid=6ee11a&_nc_ohc=NOY7F512oiAQ7kNvwHF61Kl&_nc_zt=23&_nc_ht=scontent-arn2-1.xx&oh=00_AQL_BrRR6S82B_KdHcuvxpVRqkB52WaXc0nGiN6oJXE6kw&oe=6A989073",
+        "Kebbour", "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRQ_jTk1spSqnSdilyWHbIAIgXBYoT_9Ivvz2HQXSOZLqgXMxl8wjau6w5O&s=10",
         "Chaabia", "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcShW2FTgqtb0UqLy844FrxhPIthitGHkHiQcfadEkfPjHx506d9vTEFKGZ5&s=10"
     );
 
