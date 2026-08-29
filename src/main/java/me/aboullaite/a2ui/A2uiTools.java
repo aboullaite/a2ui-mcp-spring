@@ -21,6 +21,11 @@ public class A2uiTools {
     private static final String CATALOG = "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json";
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
+    private static final Map<String, String> SPEAKER_IMAGES = Map.of(
+        "Kebbour", "https://scontent-arn2-1.xx.fbcdn.net/v/t39.30808-6/295496189_351886903811767_8267521538592500253_n.jpg?stp=dst-jpg_tt6&_nc_cat=104&ccb=1-7&_nc_sid=6ee11a&_nc_ohc=NOY7F512oiAQ7kNvwHF61Kl&_nc_zt=23&_nc_ht=scontent-arn2-1.xx&oh=00_AQL_BrRR6S82B_KdHcuvxpVRqkB52WaXc0nGiN6oJXE6kw&oe=6A989073",
+        "Chaabia", "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcShW2FTgqtb0UqLy844FrxhPIthitGHkHiQcfadEkfPjHx506d9vTEFKGZ5&s=10"
+    );
+
     // ---- A2UI v1.0 message records ----
 
     record A2uiSurface(String version, CreateSurface createSurface) {
@@ -91,7 +96,7 @@ public class A2uiTools {
             Map.of("id", "speaker_row", "component", "Row",
                    "children", List.of("speaker_icon", "speaker_name")),
             Map.of("id", "speaker_icon", "component", "Image",
-                   "uri", "https://api.dicebear.com/9.x/initials/svg?seed=" + speaker),
+                   "uri", SPEAKER_IMAGES.getOrDefault(speaker, "https://api.dicebear.com/9.x/initials/svg?seed=" + speaker)),
             Map.of("id", "speaker_name", "component", "Text",
                    "text", speaker),
             Map.of("id", "room_row", "component", "Row",
