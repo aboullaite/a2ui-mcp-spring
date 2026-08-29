@@ -48,12 +48,10 @@
     .a2ui-Text { line-height: 1.5; font-size: 0.9rem; }
     .a2ui-Text[data-hint="title"] { font-size: 1.15rem; font-weight: 700; color: var(--blue); }
     .a2ui-Image { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
-    .a2ui-TextField { display: flex; flex-direction: column; gap: 0.25rem; }
-    .a2ui-TextField label { font-size: 0.75rem; font-weight: 600; color: var(--text-sub); text-transform: uppercase; letter-spacing: 0.03em; }
+    .a2ui-TextField, .a2ui-ChoicePicker { display: flex; flex-direction: column; gap: 0.25rem; }
+    .a2ui-TextField label, .a2ui-ChoicePicker label { font-size: 0.75rem; font-weight: 600; color: var(--text-sub); text-transform: uppercase; letter-spacing: 0.03em; }
     .a2ui-TextField input { padding: 8px 10px; border: 1.5px solid #ccc; border-radius: 6px; font-size: 0.9rem; font-family: inherit; transition: border-color 0.15s; }
     .a2ui-TextField input:focus { border-color: var(--blue); outline: none; }
-    .a2ui-ChoicePicker { display: flex; flex-direction: column; gap: 0.25rem; }
-    .a2ui-ChoicePicker label { font-size: 0.75rem; font-weight: 600; color: var(--text-sub); text-transform: uppercase; letter-spacing: 0.03em; }
     .a2ui-ChoicePicker select { padding: 8px 10px; border: 1.5px solid #ccc; border-radius: 6px; font-size: 0.9rem; font-family: inherit; background: #fff; }
     .a2ui-Button button { padding: 8px 20px; background: var(--blue); color: #fff; border: none; border-radius: 8px; font-size: 0.85rem; font-weight: 600; font-family: inherit; cursor: pointer; transition: background 0.15s; width: 100%; }
     .a2ui-Button button:hover { background: #1557b0; }
@@ -124,8 +122,8 @@ async function init() {
 async function callTool(name, args) {
   log(`→ ${name}(${JSON.stringify(args)})`);
   const toolCallJson = {method:'tools/call', params:{name, arguments:args}};
+  const toolCallHl = hl(JSON.stringify(toolCallJson, null, 2));
   const left = document.querySelector('#tool-call-panel .panel-body');
-  left.innerHTML = '<pre>' + hl(JSON.stringify(toolCallJson, null, 2)) + '</pre>';
 
   const resp = await send('tools/call', { name, arguments: args });
   if (resp.result?.isError) { log('Error'); return; }
@@ -137,7 +135,7 @@ async function callTool(name, args) {
       const display = { content: [{ type:'resource', resource:{ uri:c.resource.uri, mimeType:c.resource.mimeType, text:'(JSONL — parsed below)' }}]};
 
       left.innerHTML =
-        '<pre><span class="section-label">▸ Tool Call</span>\n' + hl(JSON.stringify(toolCallJson, null, 2)) + '</pre>' +
+        '<pre><span class="section-label">▸ Tool Call</span>\n' + toolCallHl + '</pre>' +
         '<pre style="margin-top:12px"><span class="section-label">▸ Response (EmbeddedResource)</span>\n' + hl(JSON.stringify(display, null, 2)) + '</pre>' +
         '<pre style="margin-top:12px"><span class="section-label">▸ A2UI Payload</span>\n' +
         a2uiMsgs.map(m => hl(JSON.stringify(m, null, 2))).join('\n\n') + '</pre>';
@@ -163,19 +161,19 @@ function clearAll() {
 
 // ─── A2UI v1.0 Renderer ───
 
-const dataModel = {};
+function getOrCreateSurface(sid) {
+  let el = document.getElementById('s-'+sid);
+  if (!el) { el = document.createElement('div'); el.id = 's-'+sid; el.className = 'surface'; document.getElementById('surfaces').appendChild(el); }
+  return el;
+}
 
 function renderA2UI(messages) {
   for (const msg of messages) {
-    if (msg.createSurface) {
-      const sid = msg.createSurface.surfaceId;
-      if (!document.getElementById('s-'+sid)) { const el = document.createElement('div'); el.id = 's-'+sid; el.className = 'surface'; document.getElementById('surfaces').appendChild(el); }
-    }
+    if (msg.createSurface) getOrCreateSurface(msg.createSurface.surfaceId);
     if (msg.updateComponents) {
       const {surfaceId, components} = msg.updateComponents;
       const m = {}; for (const c of components) m[c.id] = c;
-      let el = document.getElementById('s-'+surfaceId);
-      if (!el) { el = document.createElement('div'); el.id = 's-'+surfaceId; el.className = 'surface'; document.getElementById('surfaces').appendChild(el); }
+      const el = getOrCreateSurface(surfaceId);
       el.innerHTML = '';
       if (m['root']) el.appendChild(rc(m['root'], m));
     }
